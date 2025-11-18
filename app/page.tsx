@@ -1,65 +1,196 @@
+'use client';
+
+import { useState, useEffect } from "react";
 import Image from "next/image";
 
 export default function Home() {
+  const [minutes, setMinutes] = useState(25);
+  const [seconds, setSeconds] = useState(0);
+  const [isActive, setIsActive] = useState(false);
+  const [customMinutes, setCustomMinutes] = useState(25);
+  const [showAlert, setShowAlert] = useState(false);
+
+  useEffect(() => {
+    let interval: NodeJS.Timeout | null = null;
+    
+    if (isActive) {
+      interval = setInterval(() => {
+        if (seconds > 0) {
+          setSeconds(seconds - 1);
+        } else if (minutes > 0) {
+          setMinutes(minutes - 1);
+          setSeconds(59);
+        } else {
+          setIsActive(false);
+          setShowAlert(true);
+          if (typeof window !== 'undefined' && 'Notification' in window && Notification.permission === 'granted') {
+          new Notification('🍅 Pomodoro Complete!', {
+            body: 'Time\'s up! Time for a well-deserved break! 🎉',
+            icon: '/relogio.png'
+          });
+          }
+        }
+      }, 1000);
+    } else if (!isActive && seconds !== 0) {
+      if (interval) clearInterval(interval);
+    }
+    
+    return () => {
+      if (interval) clearInterval(interval);
+    };
+  }, [isActive, seconds, minutes]);
+
+  useEffect(() => {
+    if (typeof window !== 'undefined' && 'Notification' in window && Notification.permission === 'default') {
+      Notification.requestPermission();
+    }
+  }, []);
+
+  useEffect(() => {
+    if (typeof document !== 'undefined') {
+      const timeString = `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+      
+      if (isActive) {
+        document.title = `${timeString}`;
+      } else if (minutes === 0 && seconds === 0) {
+        document.title = `time's up! 🎉`;
+      } 
+    }
+    return () => {
+      if (typeof document !== 'undefined') {
+        document.title = 'cute pomodoro timer ⏲️';
+      }
+    };
+  }, [minutes, seconds, isActive]);
+
+  const handleStart = () => {
+    setIsActive(!isActive);
+    setShowAlert(false); 
+  };
+
+  const handleReset = () => {
+    setIsActive(false);
+    setMinutes(customMinutes);
+    setSeconds(0);
+    setShowAlert(false); 
+  };
+
+  const handleCustomTime = (newMinutes: number) => {
+    setCustomMinutes(newMinutes);
+    setMinutes(newMinutes);
+    setSeconds(0);
+    setIsActive(false);
+  };
+
   return (
-    <div className="flex min-h-screen items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex min-h-screen w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+    <>
+      {showAlert && (
+        <div className="timer-alert-overlay" onClick={handleReset}>
+          <div className="timer-alert">
+            <div className="alert-content">
+              <div className="alert-icon">🎉</div>
+              <h2 className="alert-title">it&apos;s time!</h2>
+              <p className="alert-message">
+                your focus time is over! 🍅<br />
+                time for a well-deserved break! ✨
+              </p>
+            </div>
+          </div>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+      )}
+
+      {/* Floating doodles */}
+      <div className="floating-doodles">
+        <Image
+          src="/caneca.png"
+          alt="Cup"
+          width={100}
+          height={100}
+          className="doodle doodle-1"
+        />
+        <Image
+          src="/dindin.png"
+          alt="Money"
+          width={100}
+          height={100}
+          className="doodle doodle-2"
+        />
+        <Image
+          src="/lampada.png"
+          alt="Lamp"
+          width={100}
+          height={100}
+          className="doodle doodle-3"
+        />
+        <Image
+          src="/planner.png"
+          alt="Planner"
+          width={100}
+          height={100}
+          className="doodle doodle-4"
+        />
+        <Image
+          src="/relogio.png"
+          alt="Clock"
+          width={100}
+          height={100}
+          className="doodle doodle-5"
+        />
+      </div>
+
+      <main className="main-container">
+        <div className="app-title">THE POMODORO TIMER</div>
+        
+        <div className="session-info">
+          NO MUSIC ✨ {customMinutes} MINUTES STUDY SESSION
+        </div>
+        
+        <div className="timer-container">
+          <div className="timer-display">
+            {String(minutes).padStart(2, '0')}:{String(seconds).padStart(2, '0')}
+          </div>
+        </div>
+        
+        <div className="timer-settings-div">
+          <div className="timer-controls">
+            <button 
+              className="timer-button primary"
+              onClick={handleStart}
+            >
+              {isActive ? 'pause timer' : 'start timer'}
+            </button>
+            <button 
+              className="timer-button secondary"
+              onClick={handleReset}
+            >
+              reset
+            </button>
+          </div>
+          <div className="time-settings">
+            <p>custom time</p>
+            <div className="time-buttons">
+              {[1, 5, 15, 25, 30, 45, 60].map((time) => (
+                <button
+                  key={time}
+                  className={`time-button ${customMinutes === time ? 'active' : ''}`}
+                  onClick={() => handleCustomTime(time)}
+                >
+                  {time}min
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        <div className="progress-bar">
+          <div 
+            className="progress-fill"
+            style={{
+              width: `${((customMinutes * 60 - minutes * 60 - seconds) / (customMinutes * 60)) * 100}%`
+            }}
+          />
         </div>
       </main>
-    </div>
+    </>
   );
 }
