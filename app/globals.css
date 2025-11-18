@@ -1,26 +1,337 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
+  --background: #fffdef;
   --foreground: #171717;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
     --background: #0a0a0a;
-    --foreground: #ededed;
+    --foreground: #fffdef;
   }
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  color: white;
+  cursor: url('/mouse.png') 16 16, auto;
+  overflow: hidden;
+  font-family: var(--font-raleway), sans-serif;
+  min-height: 100vh;
+  position: relative;
+}
+
+body::before {
+  content: '';
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: #e8b5db;
+  background: radial-gradient(circle, rgb(126, 123, 209) 1%, rgba(255, 255, 255, 0.778) 100%);
+  filter: blur(5px);
+  z-index: -1;
+}
+
+.floating-doodles {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none;
+  z-index: 1;
+}
+
+@media (max-width: 768px) {
+  .floating-doodles {
+    display: none;
+  }
+}
+
+.doodle {
+  position: absolute;
+  opacity: 0.4;
+  animation: float 20s infinite linear;
+}
+
+.doodle-1 {
+  top: 15%;
+  left: 10%;
+  animation-delay: 0s;
+  animation-duration: 25s;
+}
+
+.doodle-2 {
+  top: 25%;
+  right: 15%;
+  animation-delay: -5s;
+  animation-duration: 30s;
+}
+
+.doodle-3 {
+  top: 65%;
+  left: 12%;
+  animation-delay: -10s;
+  animation-duration: 22s;
+}
+
+.doodle-4 {
+  bottom: 25%;
+  right: 20%;
+  animation-delay: -15s;
+  animation-duration: 28s;
+}
+
+.doodle-5 {
+  bottom: 5%;
+  left: 50%;
+  animation-delay: -20s;
+  animation-duration: 26s;
+}
+
+@keyframes float {
+  0% {
+    transform: translateY(0px) rotate(0deg);
+  }
+  25% {
+    transform: translateY(-15px) rotate(3deg);
+  }
+  50% {
+    transform: translateY(0px) rotate(0deg);
+  }
+  75% {
+    transform: translateY(-10px) rotate(-2deg);
+  }
+  100% {
+    transform: translateY(0px) rotate(0deg);
+  }
+}
+
+.main-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  padding: 40px;
+  text-align: center;
+}
+
+.app-title {
+  font-size: 14px;
+  font-weight: 300;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+}
+
+.session-info {
+  font-size: 16px;
+  font-weight: 300;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+.timer-container {
+  margin-top: 30px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.timer-display {
+  font-size: 120px;
+  font-weight: 300;
+  color: rgba(255, 255, 255, 0.95);
+  margin: 0;
+  font-family: var(--font-bungee);
+  letter-spacing: -4px;
+  text-shadow: 0 2px 20px rgba(255, 255, 255, 0.3);
+  margin-bottom: 30px;
+}
+
+.timer-controls {
+  display: flex;
+  gap: 20px;
+}
+
+.timer-button {
+  padding: 14px 36px;
+  border: 2px solid rgba(0, 0, 0, 0.8);
+  border-radius: 4px;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.9);
+  font-weight: 400;
+  font-size: 14px;
+  transition: all 0.3s ease;
+  cursor: url('/mouse.png'), pointer;
+  letter-spacing: 0.5px;
+  text-transform: lowercase;
+}
+
+.timer-button:hover {
+  background: rgba(255, 255, 255, 0.1);
+  transform: translateY(-2px);
+}
+
+.timer-button.primary {
+  background: rgba(255, 255, 255, 0.95);
+  color: #ff6b9d;
+  border-color: rgba(255, 255, 255, 0.95);
+}
+
+.timer-button.primary:hover {
+  background: rgba(255, 255, 255, 1);
+  transform: translateY(-2px);
+}
+
+.timer-button.secondary {
+  border: 2px solid rgba(255, 255, 255, 0.4);
+  color: rgba(255, 255, 255, 0.8);
+}
+
+.timer-button.secondary:hover {
+  border-color: rgba(255, 255, 255, 0.8);
+  color: rgba(255, 255, 255, 1);
+}
+
+.timer-settings-div {
+  gap: 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.time-settings {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 15px;
+}
+
+.time-settings p {
+  font-size: 12px;
+  font-weight: 300;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  opacity: 0.8;
+}
+
+.time-buttons {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.time-button {
+  padding: 8px 16px;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  border-radius: 4px;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.7);
+  font-size: 12px;
+  font-weight: 300;
+  transition: all 0.2s ease;
+  cursor: url('/mouse.png'), pointer;
+}
+
+.time-button:hover {
+  border-color: rgba(255, 255, 255, 0.6);
+  color: rgba(255, 255, 255, 0.9);
+}
+
+.time-button.active {
+  background: rgba(255, 255, 255, 0.2);
+  border-color: rgba(255, 255, 255, 0.6);
+  color: rgba(255, 255, 255, 1);
+}
+
+.progress-bar {
+  position: fixed;
+  bottom: 50px;
+  height: 10px;
+  background: rgb(255, 107, 196);
+  width: 70%;
+  z-index: 1000;
+  border-radius: 50px;
+}
+
+.progress-fill {
+  height: 100%;
+  background: rgb(255, 220, 235);
+  transition: width 1s linear;
+  border-radius: 50px 0px 0px 50px;
+}
+
+.timer-alert-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background: rgba(0, 0, 0, 0.3);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  backdrop-filter: blur(10px);
+}
+
+.timer-alert {
+  background: rgba(255, 255, 255, 0.95);
+  border-radius: 4px;
+  padding: 40px;
+  text-align: center;
+  max-width: 400px;
+  margin: 20px;
+  backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+}
+
+.alert-content .alert-icon {
+  font-size: 48px;
+}
+
+.alert-content .alert-title {
+  font-size: 24px;
+  font-weight: 600;
+  color: #ff6b9d;
+}
+
+.alert-content .alert-message {
+  font-size: 16px;
+  color: #666;
+  line-height: 1.5;
+}
+
+.alert-buttons {
+  display: flex;
+  gap: 15px;
+  justify-content: center;
+}
+
+.alert-button {
+  padding: 12px 24px;
+  border: 2px solid transparent;
+  border-radius: 4px;
+  font-weight: 500;
+  transition: all 0.2s ease;
+  font-size: 14px;
+}
+
+.alert-button.primary {
+  color: black;
+  border: 1px solid black;
+  border-radius: 4px;
+}
+
+.alert-button.primary:hover {
+  transform: translateY(-1px);
 }
